@@ -5,7 +5,7 @@ import mongoose from "mongoose";
 // the rows that didn't are kept in `failures` with the reasons.
 const stockImportSchema = new mongoose.Schema(
   {
-    importNo: { type: String, required: true, unique: true }, // SI-000001
+    importNo: { type: String, required: true, unique: true }, // SU-000001
     fileName: { type: String, trim: true, default: "" },
     // SHA-256 of the file, to warn when the same file is uploaded again.
     fileHash: { type: String, default: "" },

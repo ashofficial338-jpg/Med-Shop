@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useShopProfile } from "../context/ShopProfile";
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import BrandLogo from "../components/BrandLogo";
@@ -984,6 +985,7 @@ function Footer({ isAuthenticated }) {
 /* ───────────────────────── Page ───────────────────────── */
 
 export default function Home() {
+  const { profile } = useShopProfile(); // the public site shows the saved shop name and contact details
   const { isAuthenticated } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -994,7 +996,7 @@ export default function Home() {
 
   useEffect(() => {
     document.title = `${BRAND.name} | Trusted Pharmacy & Healthcare Essentials`;
-  }, []);
+  }, [profile?.name]);
 
   useEffect(() => {
     let alive = true;

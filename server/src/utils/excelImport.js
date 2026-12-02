@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { brandFileName } from "./shopProfile.js";
 
 // Shared pieces of the Purchase and Sales Excel uploads (routes/imports.js).
 // The browser reads the file (.xlsx or .xls) and sends its rows as
@@ -171,7 +172,7 @@ export async function streamTemplate(res, filename, { sheetName, columns, sample
   });
 
   res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-  res.setHeader("Content-Disposition", `attachment; filename=${filename}`);
+  res.setHeader("Content-Disposition", `attachment; filename=${brandFileName(filename)}`);
   await wb.xlsx.write(res);
   res.end();
 }

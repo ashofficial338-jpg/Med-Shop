@@ -1,10 +1,16 @@
 import { useId } from "react";
 import { BRAND } from "../config/brand";
+import { useShopProfile } from "../context/ShopProfile";
 
-// Gugan Medicals mark: a medical cross on a blue-to-cyan tile, with a green
-// leaf accent for "fresh healthcare".
+// The shop's mark: the logo uploaded in Settings > Shop Profile, or the
+// built-in one - a medical cross on a blue-to-cyan tile, with a green leaf
+// accent for "fresh healthcare".
 export function BrandMark({ size = 44, className = "" }) {
   const id = useId().replace(/:/g, "");
+  const { logoUrl } = useShopProfile();
+  if (logoUrl) {
+    return <img src={logoUrl} alt="" width={size} height={size} className={`rounded-xl object-contain ${className}`} style={{ width: size, height: size }} />;
+  }
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" className={className} aria-hidden="true">
       <defs>
@@ -35,14 +41,19 @@ export function BrandMark({ size = 44, className = "" }) {
 
 // Mark + wordmark. `tone="light"` for dark backgrounds.
 export default function BrandLogo({ tone = "dark", size = 40, subtitle = "Pharmacy & Wellness", className = "" }) {
+  useShopProfile(); // re-render with a new name
   const light = tone === "light";
+  // The last word in the accent colour: "Gugan" + " Medicals".
+  const words = BRAND.name.trim().split(/\s+/);
+  const lead = words.length > 1 ? words.slice(0, -1).join(" ") : BRAND.name;
+  const tail = words.length > 1 ? ` ${words[words.length - 1]}` : "";
   return (
     <span className={`inline-flex items-center gap-3 ${className}`}>
       <BrandMark size={size} className="shrink-0 drop-shadow-[0_8px_18px_rgba(11,74,143,0.35)]" />
       <span className="min-w-0 leading-tight">
         <span className={`block font-display text-[17px] font-extrabold tracking-tight ${light ? "text-white" : "text-text"}`}>
-          {BRAND.short}
-          <span className={light ? "text-[#9BE7F2]" : "text-primary"}> Medicals</span>
+          {lead}
+          {tail && <span className={light ? "text-[#9BE7F2]" : "text-primary"}>{tail}</span>}
         </span>
         {subtitle && (
           <span className={`block text-[10.5px] font-semibold uppercase tracking-[0.16em] ${light ? "text-white/60" : "text-muted"}`}>

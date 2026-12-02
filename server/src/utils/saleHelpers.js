@@ -1,4 +1,8 @@
-import { nextSequence } from "../models/Counter.js";
+import mongoose from "mongoose";
+import { SHOP, nextDocNumber } from "./shopProfile.js";
+
+// The shop details printed on bills live in the Shop Profile (Settings).
+export { SHOP };
 
 // A "pack" line always deducts unitsPerPack loose units for a pack-and-loose
 // product (or 1 pack for a pack-only product); a "loose" line deducts exactly
@@ -10,9 +14,10 @@ export function saleLineInternalQty(product, unitType, qty) {
   return qty; // loose
 }
 
-export async function generateBillNo() {
-  const seq = await nextSequence("billNo");
-  return `GM-${String(seq).padStart(6, "0")}`;
+// Sales Invoice (bill) number from the Shop Profile's short name: GM-SI-0001.
+// Bills made before keep their own numbers (GM-000001...).
+export function generateBillNo() {
+  return nextDocNumber("SI", "billNo", (billNo) => mongoose.model("Sale").exists({ billNo }));
 }
 
 // Splits a sale's stored totals into the printed bill's tax breakup: Gross
@@ -93,16 +98,6 @@ export function numberToWordsIndian(amount) {
   return parts.join(" ");
 }
 
-// TODO: replace with the real registered business name, address, phone,
-// GSTIN and Drug License number.
-export const SHOP = {
-  name: "Gugan Medicals",
-  addressLine1: "",
-  addressLine2: "", // e.g. "12 Main Street - Chennai 600001"
-  phone: "",
-  gstin: "",
-  dlNo: "",
-};
 
 const W = 100; // total character width of the printed bill
 

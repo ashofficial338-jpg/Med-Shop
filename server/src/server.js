@@ -35,6 +35,8 @@ import publicRoutes from "./routes/public.js";
 import invoiceArchiveRoutes from "./routes/invoiceArchive.js";
 import importsRoutes from "./routes/imports.js";
 import stockEntriesRoutes from "./routes/stockEntries.js";
+import shopProfileRoutes from "./routes/shopProfile.js";
+import { loadShopProfile } from "./utils/shopProfile.js";
 import maintenanceRoutes from "./routes/maintenance.js";
 import { announceChanges, eventsRoute } from "./utils/liveEvents.js";
 
@@ -89,6 +91,7 @@ app.use("/api/vendors", vendorsRoutes);
 app.use("/api/purchases", purchasesRoutes);
 app.use("/api/stock-ledger", stockLedgerRoutes);
 app.use("/api/stock-entries", stockEntriesRoutes);
+app.use("/api/shop-profile", shopProfileRoutes);
 app.use("/api/purchase-orders", purchaseOrdersRoutes);
 app.use("/api/purchase-returns", purchaseReturnsRoutes);
 app.use("/api/customers", customersRoutes);
@@ -159,6 +162,9 @@ if (process.env.JWT_SECRET.length < 32) {
 }
 
 connectDB()
+  // The Shop Profile is read before the first request, so the first bill
+  // already carries the saved name and number format.
+  .then(() => loadShopProfile().catch((e) => console.error("Shop profile load failed:", e.message)))
   .then(() => {
     // 0.0.0.0 so the host's router (Render) can reach it, not just localhost.
     app.listen(PORT, "0.0.0.0", () => console.log(`Server running on port ${PORT}`));

@@ -6,7 +6,7 @@ import Product from "../models/Product.js";
 import Batch from "../models/Batch.js";
 import Vendor from "../models/Vendor.js";
 import StockLedger from "../models/StockLedger.js";
-import { nextSequence } from "../models/Counter.js";
+import { nextDocNumber } from "../utils/shopProfile.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { computeInternalQty } from "../utils/stockUnits.js";
 import { effectiveLocations } from "../utils/locations.js";
@@ -255,7 +255,7 @@ router.post(
     try {
       const ret = await PurchaseReturn.create({
         ...(clientRef ? { clientRef } : {}),
-        returnNo: `PR-${String(await nextSequence("purchaseReturnNo")).padStart(6, "0")}`,
+        returnNo: await nextDocNumber("PR", "purchaseReturnNo", (returnNo) => PurchaseReturn.exists({ returnNo })),
         purchase: purchase._id,
         purchaseOrder: purchase.purchaseOrder || null,
         vendor: purchase.vendor || null,

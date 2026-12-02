@@ -1,6 +1,7 @@
 import PDFDocument from "pdfkit";
 import { buildBillText } from "./saleHelpers.js";
 import { monoText, useUnicodeFonts } from "./pdfFonts.js";
+import { shopLogo } from "./shopProfile.js";
 
 // Generates the printable bill PDF from a stored Sale document. Since this is
 // a pure function of the immutable Sale record (never regenerated from live
@@ -20,6 +21,18 @@ export function streamBillPdf(sale, res) {
   // this handler again.
   res.setHeader("Cache-Control", "no-store");
   doc.pipe(res);
+
+  // The Shop Profile's logo (or the built-in one), centred above the bill.
+  const logo = shopLogo();
+  if (logo) {
+    try {
+      const size = 42;
+      doc.image(logo, (doc.page.width - size) / 2, doc.page.margins.top, { fit: [size, size], align: "center" });
+      doc.text("", doc.page.margins.left, doc.page.margins.top + size + 6);
+    } catch {
+      // an unreadable image: the bill prints without it
+    }
+  }
 
   doc.font("Courier").fontSize(8).fillColor("#133331");
   monoText(doc, buildBillText(sale), { lineGap: 1 });

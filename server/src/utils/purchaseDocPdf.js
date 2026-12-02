@@ -1,15 +1,12 @@
-import path from "node:path";
-import fs from "node:fs";
-import { fileURLToPath } from "node:url";
 import PDFDocument from "pdfkit";
 import { useUnicodeFonts } from "./pdfFonts.js";
-import { SHOP, numberToWordsIndian } from "./saleHelpers.js";
+import { numberToWordsIndian } from "./saleHelpers.js";
+import { SHOP, shopLogo } from "./shopProfile.js";
 
 // One A4 layout for the three purchase documents - Purchase Order, Purchase
 // Invoice and Purchase Return. The app shows this same PDF as the preview, so
 // what is printed or downloaded is exactly what was on screen.
 
-const LOGO = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "assets", "logo.png");
 const INK = "#133331";
 const MUTED = "#5B7A77";
 const RULE = "#c3c2b7";
@@ -51,9 +48,14 @@ function render(doc, d) {
   // ---- Header: logo + shop on the left, document title on the right.
   const top = doc.page.margins.top;
   let textX = L;
-  if (fs.existsSync(LOGO)) {
-    doc.image(LOGO, L, top, { width: 46, height: 46 });
-    textX = L + 56;
+  const logo = shopLogo(); // the Shop Profile's logo, else the built-in one
+  if (logo) {
+    try {
+      doc.image(logo, L, top, { fit: [46, 46] });
+      textX = L + 56;
+    } catch {
+      // an unreadable image: print the name without it
+    }
   }
   doc.font("Helvetica-Bold").fontSize(17).fillColor(BRAND).text(SHOP.name, textX, top, { width: W * 0.55 });
   doc.font("Helvetica").fontSize(8.5).fillColor(MUTED);

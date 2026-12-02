@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import Purchase, { nextPiNo } from "../models/Purchase.js";
 import PurchaseOrder from "../models/PurchaseOrder.js";
-import { nextSequence } from "../models/Counter.js";
+import { nextDocNumber } from "./shopProfile.js";
 import { pdfDay } from "./purchaseDocPdf.js";
 
 // Purchase Order -> Purchase Invoice links. A PO never holds stock; what has
@@ -70,8 +70,9 @@ export async function refreshPoStatus(...poIds) {
   }
 }
 
-export async function nextPoNo() {
-  return `PO-${String(await nextSequence("purchaseOrderNo")).padStart(6, "0")}`;
+// GM-PO-0001 (the Shop Profile's short name); earlier orders keep their numbers.
+export function nextPoNo() {
+  return nextDocNumber("PO", "purchaseOrderNo", (poNo) => PurchaseOrder.exists({ poNo }));
 }
 
 // Purchases saved before PI numbers existed get one, oldest first. Runs on

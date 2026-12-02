@@ -22,6 +22,7 @@ const TOPICS = {
   racks: ["racks", "products"],
   "stock-ledger": ["stock", "products"],
   "stock-entries": ["stock", "products", "categories"],
+  "shop-profile": ["shop-profile"],
   sales: ["sales", "products", "stock", "customers", "daybook"],
   purchases: ["purchases", "products", "stock", "vendors", "daybook", "purchase-orders"],
   "purchase-orders": ["purchase-orders"],

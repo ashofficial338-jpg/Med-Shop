@@ -86,7 +86,7 @@ test("PO -> invoice -> stock in -> return -> stock out, with every cancellation 
 
   // 1. Raising an order changes no stock.
   const po = await ok("POST", "/purchase-orders", { vendor: vendor._id, items: [{ product: a._id, qty: 10, rate: 20, discountPercent: 10, gstPercent: 12 }, { product: b._id, qty: 5, rate: 8 }] });
-  assert.match(po.poNo, /^PO-\d{6}$/);
+  assert.match(po.poNo, /^GM-PO-\d{4,}$/); // Shop Profile short name (default GM)
   assert.equal(po.status, "Pending");
   assert.equal(po.subtotal, 180 + 40);
   assert.equal(po.gstAmount, Number((180 * 0.12 + (40 * (b.gstPercent || 0)) / 100).toFixed(2)));
@@ -98,7 +98,7 @@ test("PO -> invoice -> stock in -> return -> stock out, with every cancellation 
 
   // 2. First (partial) invoice against it.
   const pi1 = await ok("POST", "/purchases", { purchaseOrder: po._id, invoiceNo: "SUP-1", paymentMode: "Credit", items: [{ product: a._id, qtyPacks: 4, costPrice: 20, discountPercent: 10, batchNo: "FLOW-A" }] });
-  assert.match(pi1.piNo, /^PI-\d{6}$/);
+  assert.match(pi1.piNo, /^GM-PI-\d{4,}$/);
   assert.equal(String(pi1.vendor._id), String(vendor._id), "supplier comes from the PO");
   assert.equal(await stockOf(a._id), start.a + 4 * per(a));
   let detail = await ok("GET", `/purchase-orders/${po._id}`);
@@ -134,7 +134,7 @@ test("PO -> invoice -> stock in -> return -> stock out, with every cancellation 
   const batchId = elig.lines[0].batch;
   await refused("POST", "/purchase-returns", { purchase: pi1._id, items: [{ batch: batchId, qtyPacks: 5 }] }, /only 4 can be returned/);
   const pr1 = await ok("POST", "/purchase-returns", { purchase: pi1._id, reason: "Damaged", items: [{ batch: batchId, qtyPacks: 3 }] });
-  assert.match(pr1.returnNo, /^PR-\d{6}$/);
+  assert.match(pr1.returnNo, /^GM-PR-\d{4,}$/);
   assert.equal(pr1.subtotal, 54);
   assert.equal(pr1.total, Number((54 * 1.12).toFixed(2)));
   assert.equal(await stockOf(a._id), start.a + 7 * per(a), "a return takes stock off");
@@ -204,14 +204,14 @@ test("PO -> invoice -> stock in -> return -> stock out, with every cancellation 
 
 test("Purchase Invoice numbers: sequential, unique when saved at the same moment, never reused", async () => {
   const product = await Product.findOne({ isActive: true }).lean();
-  const num = (pi) => Number(pi.piNo.slice(3));
+  const num = (pi) => Number(/(\d+)$/.exec(pi.piNo)[1]);
   const save = (i) => ok("POST", "/purchases", { invoiceNo: `PINUM-${i}`, paymentMode: "Cash", items: [{ product: product._id, qtyPacks: 1, costPrice: 10 }] });
 
-  // One after another: PI-n, PI-n+1, PI-n+2 - saved as returned.
+  // One after another: GM-PI-n, n+1, n+2 - saved as returned.
   const a = await save(1);
   const b = await save(2);
   const c = await save(3);
-  assert.match(a.piNo, /^PI-\d{6}$/);
+  assert.match(a.piNo, /^GM-PI-\d{4,}$/);
   assert.deepEqual([num(b), num(c)], [num(a) + 1, num(a) + 2]);
   assert.equal((await Purchase.findById(c._id).lean()).piNo, c.piNo, "the number is saved on the purchase");
 
@@ -228,7 +228,7 @@ test("Purchase Invoice numbers: sequential, unique when saved at the same moment
   // its counters) doesn't break saving: the next free number is used.
   await mongoose.connection.db.collection("counters").updateOne({ _id: "purchaseInvoiceNo" }, { $set: { seq: 0 } });
   const after = await save(12);
-  const all = (await Purchase.find({ piNo: /^PI-/ }, "piNo").lean()).map((p) => p.piNo);
+  const all = (await Purchase.find({ piNo: { $type: "string" } }, "piNo").lean()).map((p) => p.piNo);
   assert.equal(new Set(all).size, all.length, "no two purchases share a PI number");
   assert.ok(num(after) > Math.max(...numbers), `${after.piNo} comes after every number in use`);
   assert.notEqual(after.piNo, c.piNo, "the cancelled invoice's number is not reused");

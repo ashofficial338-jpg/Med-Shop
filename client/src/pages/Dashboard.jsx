@@ -3,7 +3,9 @@ import SalesOverview from "../components/dashboard/SalesOverview";
 import TodaySummary from "../components/dashboard/TodaySummary";
 import { useLiveConnected, useLiveRefresh } from "../context/LiveSync";
 import { Link } from "react-router-dom";
-import Layout, { STORE_NAME } from "../components/Layout";
+import Layout from "../components/Layout";
+import { BRAND } from "../config/brand";
+import { useShopProfile } from "../context/ShopProfile";
 import Icon from "../components/Icon";
 import ReportDownloadButtons from "../components/ReportDownloadButtons";
 import { getDashboardSummary, downloadDashboardReport } from "../api/dashboard";
@@ -46,6 +48,7 @@ function Skeleton() {
 }
 
 export default function Dashboard() {
+  useShopProfile(); // re-render with a new shop name
   const { user } = useAuth();
   // Click-through, filters, date ranges, exports and reports are admin-only;
   // the server enforces the same (non-admins get a fixed, trimmed summary).
@@ -139,7 +142,7 @@ export default function Dashboard() {
         <div>
           <p className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-primary ring-1 ring-primary/10">
             <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_rgba(11,74,143,0.9)]" />
-            {STORE_NAME}
+            {BRAND.name}
           </p>
           <h1 className="text-gradient mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-[34px]">Dashboard</h1>
           <p className="mt-1 text-sm text-muted">

@@ -1,6 +1,7 @@
 import PDFDocument from "pdfkit";
 import ExcelJS from "exceljs";
 import { useUnicodeFonts } from "./pdfFonts.js";
+import { brandTitle, brandFileName } from "./shopProfile.js";
 
 const INK = "#133331";
 const MUTED = "#5B7A77";
@@ -63,7 +64,9 @@ export function periodLabel(from, to) {
 // Report names can contain vendor/customer names, so the header carries an
 // ASCII-safe fallback plus the exact UTF-8 name (RFC 6266), and every file
 // gets the export date: ReportName_2026-09-26.pdf.
+// Names written as "GuganMedicals_..." carry the current Shop Name instead.
 function setDownloadHeaders(res, contentType, filename) {
+  filename = brandFileName(filename);
   const dot = filename.lastIndexOf(".");
   const dated = `${filename.slice(0, dot)}_${todayStamp()}${filename.slice(dot)}`;
   const ascii = dated.replace(/[^\w.-]+/g, "_");
@@ -102,6 +105,7 @@ export async function streamExcelReport(res, filename, sheets) {
 // count for key/value summaries.
 export function streamPdfReport(res, filename, { title, subtitle, columns, rows, summaryLines, showCount = true }) {
   setDownloadHeaders(res, "application/pdf", filename);
+  title = brandTitle(title); // "Gugan Medicals - X" -> "<Shop Name> - X"
 
   const doc = useUnicodeFonts(new PDFDocument({
     size: "A4",

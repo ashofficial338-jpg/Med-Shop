@@ -182,7 +182,7 @@ router.post("/import", async (req, res) => {
   if (!imp) {
     try {
       imp = await StockImport.create({
-        importNo: seq("SI", await nextSequence("stockImportNo")),
+        importNo: seq("SU", await nextSequence("stockImportNo")),
         fileName: text(req.body.fileName).slice(0, 200),
         fileHash: cleanHash(req.body.fileHash),
         clientRef,

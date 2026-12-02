@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { nextSequence } from "./Counter.js";
+import { nextDocNumber } from "../utils/shopProfile.js";
 
 const purchaseItemSchema = new mongoose.Schema(
   {
@@ -142,20 +142,17 @@ purchaseSchema.index({ vendor: 1, invoiceNo: 1 }, { unique: true });
 purchaseSchema.index({ piNo: 1 }, { unique: true, partialFilterExpression: { piNo: { $type: "string" } } });
 purchaseSchema.index({ purchaseOrder: 1 });
 
-// The next Purchase Invoice number: PI-000001, PI-000002, ... from an atomic
+// The next Purchase Invoice number: GM-PI-0001, GM-PI-0002, ... (the Shop
+// Profile's short name; earlier invoices keep PI-000001 style numbers) from an atomic
 // counter, so users saving at the same moment never get the same number
 // (inside a transaction the counter update makes concurrent saves retry).
 // A number already on a purchase or a cancelled purchase is skipped: if the
 // counter is ever behind the saved numbers (a database restored or copied
 // without its counters), saving carries on with the next free number instead
 // of failing on the unique index.
-export async function nextPiNo() {
+export function nextPiNo() {
   const Cancelled = mongoose.models.CancelledPurchase;
-  for (;;) {
-    const piNo = `PI-${String(await nextSequence("purchaseInvoiceNo")).padStart(6, "0")}`;
-    const used = (await mongoose.model("Purchase").exists({ piNo })) || (Cancelled && (await Cancelled.exists({ piNo })));
-    if (!used) return piNo;
-  }
+  return nextDocNumber("PI", "purchaseInvoiceNo", async (piNo) => (await mongoose.model("Purchase").exists({ piNo })) || (Cancelled && (await Cancelled.exists({ piNo }))));
 }
 
 // Validate (not save) middleware, so insertMany from the Excel import numbers them too.

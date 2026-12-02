@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Icon from "../components/Icon";
-import { STORE_NAME } from "../components/Layout";
+import { BRAND } from "../config/brand";
+import { useShopProfile } from "../context/ShopProfile";
 import BrandLogo from "../components/BrandLogo";
 import api from "../api/client";
 
@@ -65,6 +66,7 @@ const fieldCls =
   "w-full rounded-xl border border-border bg-surface py-3 pl-11 pr-3 text-sm text-text shadow-[0_1px_2px_rgba(16,36,48,0.04)] transition placeholder:text-muted/70 hover:border-primary/30 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10";
 
 export default function Login() {
+  useShopProfile(); // re-render with a new shop name
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [identifier, setIdentifier] = useState(readRemembered);
@@ -191,7 +193,7 @@ export default function Login() {
         </div>
 
         <p className="relative text-xs text-white/60">
-          © {year} {STORE_NAME} · For authorised staff only
+          © {year} {BRAND.name} · For authorised staff only
         </p>
       </aside>
 
@@ -205,7 +207,7 @@ export default function Login() {
 
         <div className="relative w-full max-w-[420px]">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <Link to="/" aria-label={`${STORE_NAME} home`} className="shrink-0">
+            <Link to="/" aria-label={`${BRAND.name} home`} className="shrink-0">
               <BrandLogo tone="light" size={42} subtitle="Pharmacy management" />
             </Link>
             {/* Heartbeat fills the rest of the row, so it never runs into the text. */}
@@ -364,7 +366,7 @@ export default function Login() {
 
           <p className="mt-6 text-center text-xs text-muted lg:hidden">
             <Link to="/" className="font-semibold text-primary hover:underline">← Back to website</Link>
-            <span className="mx-2">·</span>© {year} {STORE_NAME}
+            <span className="mx-2">·</span>© {year} {BRAND.name}
           </p>
         </div>
       </main>

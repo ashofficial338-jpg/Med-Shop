@@ -8,6 +8,7 @@ import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 import { CartProvider } from './context/CartContext.jsx'
 import { LiveSyncProvider } from './context/LiveSync.jsx'
+import { ShopProfileProvider } from './context/ShopProfile.jsx'
 import { installFx } from './utils/fx.js'
 
 installFx()
@@ -29,10 +30,12 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <AuthProvider>
         <LiveSyncProvider>
+        <ShopProfileProvider>
         <CartProvider>
           <App />
           <ToastContainer position="top-right" autoClose={3000} newestOnTop pauseOnFocusLoss={false} />
         </CartProvider>
+        </ShopProfileProvider>
         </LiveSyncProvider>
       </AuthProvider>
     </BrowserRouter>

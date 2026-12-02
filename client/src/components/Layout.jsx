@@ -8,8 +8,7 @@ import { useCart } from "../context/CartContext";
 import { can } from "../utils/permissions";
 import BrandLogo, { BrandMark } from "./BrandLogo";
 import { BRAND } from "../config/brand";
-
-export const STORE_NAME = BRAND.name;
+import { useShopProfile } from "../context/ShopProfile";
 
 // The two daily entries - New Bill (sales) and New Purchase - are the buttons
 // at the top of the menu. Everything below them is kept up to date by those
@@ -57,6 +56,7 @@ const ADMIN_NAV = [
       { to: "/users", label: "Users", icon: "user" },
       { to: "/roles", label: "Roles & Permissions", icon: "check" },
       { to: "/clear-records", label: "Clear Records", icon: "trash" },
+      { to: "/settings/shop-profile", label: "Shop Profile", icon: "building" },
       { to: "/profile", label: "Settings", icon: "settings" },
     ],
   },
@@ -273,6 +273,7 @@ function SearchBox() {
 // `toolbar` lets a page put its own controls (e.g. the dashboard date filter)
 // into the top bar.
 export default function Layout({ children, toolbar }) {
+  useShopProfile(); // re-render with a new shop name
   const { user } = useAuth();
   const { cartCount } = useCart();
   const location = useLocation();
@@ -331,7 +332,7 @@ export default function Layout({ children, toolbar }) {
             >
               <Icon name="menu" />
             </button>
-            <NavLink to="/" aria-label={`${STORE_NAME} home`} className="shrink-0 xl:hidden">
+            <NavLink to="/" aria-label={`${BRAND.name} home`} className="shrink-0 xl:hidden">
               <BrandMark size={34} />
             </NavLink>
 
@@ -341,7 +342,7 @@ export default function Layout({ children, toolbar }) {
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
               </span>
               <div className="leading-tight">
-                <p className="whitespace-nowrap font-display text-sm font-bold text-text">{STORE_NAME}</p>
+                <p className="whitespace-nowrap font-display text-sm font-bold text-text">{BRAND.name}</p>
                 <p className="text-[11px] font-medium text-success">Main counter · Open</p>
               </div>
               <span className="mx-3 h-8 w-px bg-border" />

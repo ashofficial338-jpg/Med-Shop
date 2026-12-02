@@ -12,6 +12,7 @@ import Loader from "./components/Loader";
 // are fetched in the background, so moving between them stays instant.
 const pageImports = {
   Profile: () => import("./pages/Profile"),
+  ShopProfileSettings: () => import("./pages/ShopProfileSettings"),
   Users: () => import("./pages/Users"),
   Dashboard: () => import("./pages/Dashboard"),
   Products: () => import("./pages/Products"),
@@ -43,6 +44,7 @@ const pageImports = {
   PartyDetail: () => import("./pages/PartyDetail"),
 };
 const Profile = lazy(pageImports.Profile);
+const ShopProfileSettings = lazy(pageImports.ShopProfileSettings);
 const Users = lazy(pageImports.Users);
 const Dashboard = lazy(pageImports.Dashboard);
 const Products = lazy(pageImports.Products);
@@ -140,6 +142,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Profile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/settings/shop-profile"
+            element={
+              <ProtectedRoute roles={["admin"]}>
+                <ShopProfileSettings />
               </ProtectedRoute>
             }
           />

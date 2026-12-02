@@ -1,5 +1,12 @@
 import api from "../api/client";
 
+// Download names are written "GuganMedicals_..."; the Shop Profile's name
+// takes its place (set by context/ShopProfile.jsx).
+let downloadPrefix = "GuganMedicals";
+export function setDownloadPrefix(shopName) {
+  downloadPrefix = String(shopName || "").replace(/[^A-Za-z0-9]+/g, "") || "Shop";
+}
+
 // Shared blob-download helper - the export routes (and the bill PDF route)
 // require the JWT auth header, so a plain <a href> won't work; fetch as a
 // blob (with the header attached) and trigger the save via a temporary
@@ -12,6 +19,7 @@ export async function downloadFile(url, params, filename) {
 // The address is kept for a minute: some browsers (Safari, Firefox) are still
 // reading it after click() returns, and lose the file if it goes at once.
 export function saveBlobAs(blob, filename) {
+  filename = String(filename).replace(/^GuganMedicals/, downloadPrefix);
   const blobUrl = window.URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = blobUrl;
