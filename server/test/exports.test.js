@@ -77,7 +77,8 @@ before(async () => {
   ids.tamilSale = String(bills[1]._id);
   ids.plainSale = String(bills[0]._id);
   const p = await Purchase.findOne().lean();
-  for (const k of ["_id", "archiveNo", "clientRef"]) delete p[k];
+  // Copies are new purchases: they must not carry the original's unique PI number.
+  for (const k of ["_id", "archiveNo", "clientRef", "piNo"]) delete p[k];
   await Purchase.collection.insertMany([
     { ...p, vendor: bareVendor._id, invoiceNo: "EARLY-P", date: EARLY, paymentMode: "Credit", amountPaid: 0 },
     { ...p, vendor: tamilVendor._id, invoiceNo: "TAMIL-P", date: new Date(), paymentMode: "Cash", amountPaid: p.total },
@@ -207,7 +208,7 @@ async function checkManagement(query) {
 
 test("all management reports: Excel and PDF match the screen", async () => {
   const { reports } = await json("/reports/management/options");
-  assert.equal(reports.length, 23);
+  assert.equal(reports.length, 31); // 23 + the 8 purchase reports (PO, PI, PR, inward, supplier, ...)
   for (const r of reports) await checkManagement(`report=${r.key}&${ALL}`);
 });
 
@@ -431,7 +432,7 @@ test("extra stock: raises stock, keeps its own history, never touches purchases"
   assert.equal(list.totalQty, 12);
   assert.deepEqual(list.rows.map((r) => r.date), [today, "2026-03-05"], "newest first, by the chosen date");
   assert.equal(list.rows[1].remarks, "Behind rack A");
-  assert.equal(list.rows[1].user, "admin");
+  assert.equal(list.rows[1].user, "Admin"); // the seeded admin's username
   assert.equal((await json(`/stock-ledger/extra?product=${product._id}&reason=Free%20Items`)).rows.length, 1);
   assert.equal((await json(`/stock-ledger/extra?product=${product._id}&from=2026-03-05&to=2026-03-05`)).rows.length, 1);
 

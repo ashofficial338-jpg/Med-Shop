@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import Purchase from "../models/Purchase.js";
+import Purchase, { nextPiNo } from "../models/Purchase.js";
 import PurchaseOrder from "../models/PurchaseOrder.js";
 import { nextSequence } from "../models/Counter.js";
 import { pdfDay } from "./purchaseDocPdf.js";
@@ -79,7 +79,7 @@ export async function nextPoNo() {
 export async function backfillPiNumbers() {
   const missing = await Purchase.find({ piNo: { $exists: false } }, "_id").sort({ date: 1, createdAt: 1 }).lean();
   for (const p of missing) {
-    const piNo = `PI-${String(await nextSequence("purchaseInvoiceNo")).padStart(6, "0")}`;
+    const piNo = await nextPiNo();
     await Purchase.updateOne({ _id: p._id, piNo: { $exists: false } }, { $set: { piNo } });
   }
   if (missing.length) console.log(`Purchase invoice numbers given to ${missing.length} earlier purchases.`);

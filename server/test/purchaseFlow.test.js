@@ -201,3 +201,35 @@ test("PO -> invoice -> stock in -> return -> stock out, with every cancellation 
     assert.equal((await call("GET", u)).status, 200, u);
   }
 });
+
+test("Purchase Invoice numbers: sequential, unique when saved at the same moment, never reused", async () => {
+  const product = await Product.findOne({ isActive: true }).lean();
+  const num = (pi) => Number(pi.piNo.slice(3));
+  const save = (i) => ok("POST", "/purchases", { invoiceNo: `PINUM-${i}`, paymentMode: "Cash", items: [{ product: product._id, qtyPacks: 1, costPrice: 10 }] });
+
+  // One after another: PI-n, PI-n+1, PI-n+2 - saved as returned.
+  const a = await save(1);
+  const b = await save(2);
+  const c = await save(3);
+  assert.match(a.piNo, /^PI-\d{6}$/);
+  assert.deepEqual([num(b), num(c)], [num(a) + 1, num(a) + 2]);
+  assert.equal((await Purchase.findById(c._id).lean()).piNo, c.piNo, "the number is saved on the purchase");
+
+  // Eight users saving at the same moment: all saved, all different, no gaps.
+  const together = await Promise.all([4, 5, 6, 7, 8, 9, 10, 11].map(save));
+  const numbers = together.map(num).sort((x, y) => x - y);
+  assert.equal(new Set(numbers).size, 8);
+  assert.deepEqual(numbers, Array.from({ length: 8 }, (_, i) => num(c) + 1 + i));
+
+  // A cancelled invoice's number is not given out again.
+  await ok("DELETE", `/purchases/${c._id}`, { reason: "PI numbering test" });
+
+  // The counter falling behind the saved numbers (a database restored without
+  // its counters) doesn't break saving: the next free number is used.
+  await mongoose.connection.db.collection("counters").updateOne({ _id: "purchaseInvoiceNo" }, { $set: { seq: 0 } });
+  const after = await save(12);
+  const all = (await Purchase.find({ piNo: /^PI-/ }, "piNo").lean()).map((p) => p.piNo);
+  assert.equal(new Set(all).size, all.length, "no two purchases share a PI number");
+  assert.ok(num(after) > Math.max(...numbers), `${after.piNo} comes after every number in use`);
+  assert.notEqual(after.piNo, c.piNo, "the cancelled invoice's number is not reused");
+});
