@@ -24,7 +24,7 @@ const PRODUCT_FIELDS = ["name", "packRate", "looseRate", "gstPercent", "soldAs",
 // takes the stock, posts the payment or the customer's balance, and every
 // report and the dashboard follow from it. Nothing is entered a second time.
 export default function Billing() {
-  const { lines, addToCart, updateQty, removeLine, setLineBatch, setLineRate, setLineUnit, refreshProducts, clearCart, billRef, renewBillRef, lineTotal } = useCart();
+  const { lines, addToCart, updateQty, removeLine, setLineBatch, setLineRate, setLineUnit, setLineUnitLabel, refreshProducts, clearCart, billRef, renewBillRef, lineTotal } = useCart();
   const { user } = useAuth();
   const isAdmin = user.role === "admin";
 
@@ -129,6 +129,7 @@ export default function Billing() {
           product: l.product._id,
           unitType: l.unitType,
           qty: l.qty,
+          ...(l.unitLabel?.trim() ? { unitLabel: l.unitLabel.trim() } : {}),
           ...(isAdmin ? { rate: lineRate(l) } : {}),
           ...(l.batch ? { batch: l.batch } : {}),
           ...(l.batch && hasRack(l) ? { rack: l.rack || "NONE" } : {}),
@@ -256,6 +257,8 @@ export default function Billing() {
                       racks={racks}
                       canEditRate={isAdmin}
                       total={lineTotal(line)}
+                      gst={lineGst(line)}
+                      onUnitLabel={(label) => setLineUnitLabel(line.product, line.unitType, label)}
                       onQty={(qty) => updateQty(line.product, line.unitType, qty)}
                       onUnit={(unit) => setLineUnit(line.product, line.unitType, unit)}
                       onRate={(rate) => setLineRate(line.product, line.unitType, rate)}

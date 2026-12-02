@@ -33,17 +33,21 @@ function NumberBox({ value, onCommit, min = 0, integer = false, label, className
   );
 }
 
-// One product on the bill: quantity, pack/loose, rate and amount. Stock is
+// Units offered for the optional Unit box; any other unit can be typed.
+const UNIT_SUGGESTIONS = ["Pieces", "Nos", "Kg", "g", "Litres", "ml", "Boxes", "Packs", "Strips", "Bottles", "Tablets", "Capsules", "Tubes", "Sachets", "Dozen", "Pairs", "Sets"];
+
+// One product on the bill: quantity, pack/loose, unit, rate and amount. Stock is
 // taken earliest-expiry-first by itself; "Change batch" is there for the times
 // a particular batch or rack position is wanted.
-export default function BillLine({ line, batches, racks, canEditRate, total, onQty, onUnit, onRate, onBatch, onRemove }) {
+export default function BillLine({ line, batches, racks, canEditRate, total, gst = 0, onQty, onUnit, onUnitLabel, onRate, onBatch, onRemove }) {
   const [choosing, setChoosing] = useState(Boolean(line.batch));
   const { product } = line;
   const available = availableFor(line, batches);
   const short = available !== null && lineUnits(line) > available;
   const rate = lineRate(line);
   const loose = product.soldAs === "pack-and-loose";
-  const unitName = line.unitType === "pack" ? product.packUnit : product.looseUnitName;
+  const ownUnit = line.unitType === "pack" ? product.packUnit : product.looseUnitName;
+  const unitName = line.unitLabel?.trim() || ownUnit;
   const exp = (d) => new Date(d).toLocaleDateString(undefined, { month: "short", year: "numeric" });
 
   const picked = (batches || []).find((b) => b._id === line.batch);
@@ -107,8 +111,30 @@ export default function BillLine({ line, batches, racks, canEditRate, total, onQ
           <span className="text-xs">/ {unitName}</span>
         </div>
 
+        {onUnitLabel && (
+          <label className="flex items-center gap-1 text-xs text-muted">
+            Unit
+            <input
+              type="text"
+              list="bill-unit-suggestions"
+              maxLength={20}
+              aria-label={`Unit for ${product.name} (optional)`}
+              value={line.unitLabel || ""}
+              placeholder={ownUnit}
+              onChange={(e) => onUnitLabel(e.target.value)}
+              className="h-9 w-24 rounded-lg border border-border bg-surface px-2 text-sm text-text focus:border-primary focus:outline-none"
+            />
+            <datalist id="bill-unit-suggestions">
+              {UNIT_SUGGESTIONS.map((u) => <option key={u} value={u} />)}
+            </datalist>
+          </label>
+        )}
+
         <div className="ml-auto flex items-center gap-1">
-          <p className="w-[84px] text-right text-base font-semibold tabular-nums text-text">₹{total.toFixed(2)}</p>
+          <div className="w-[104px] text-right">
+            <p className="text-base font-semibold tabular-nums text-text">₹{(total + gst).toFixed(2)}</p>
+            <p className="text-[11px] tabular-nums text-muted">₹{total.toFixed(2)} + GST {product.gstPercent}% ₹{gst.toFixed(2)}</p>
+          </div>
           <button type="button" onClick={onRemove} aria-label={`Remove ${product.name}`} className="rounded-lg px-2 py-1 text-muted hover:bg-danger/10 hover:text-danger">
             ✕
           </button>

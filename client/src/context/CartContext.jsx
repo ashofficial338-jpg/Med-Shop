@@ -114,6 +114,13 @@ export function CartProvider({ children }) {
     setLines((prev) => prev.map((l) => (isLine(l, product, unitType) ? { ...l, rate } : l)));
   };
 
+  // A unit typed for the line (Kg, Litres, Boxes...), shown on the bill and
+  // in reports. Blank goes back to the product's own unit. Stock is still
+  // taken by pack/loose, so quantities and GST work exactly as before.
+  const setLineUnitLabel = (product, unitType, unitLabel) => {
+    setLines((prev) => prev.map((l) => (isLine(l, product, unitType) ? { ...l, unitLabel } : l)));
+  };
+
   // Pack <-> loose for one line (joining the other line if it exists).
   const setLineUnit = (product, unitType, nextUnit) => {
     if (unitType === nextUnit) return;
@@ -160,6 +167,7 @@ export function CartProvider({ children }) {
         setLineBatch,
         setLineRate,
         setLineUnit,
+        setLineUnitLabel,
         refreshProducts,
         clearCart,
         billRef,

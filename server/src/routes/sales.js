@@ -20,6 +20,11 @@ import { transactional, runInTransaction, rethrowIfRetryable, isDuplicateOf, cle
 import { findOrCreateCustomer } from "../utils/parties.js";
 
 const router = Router();
+
+// The unit a cashier typed for a bill line (Pieces, Kg, Litres, Boxes...):
+// only what the bill and reports show. Stock is still taken by pack/loose.
+// Blank -> the product's own unit.
+const cleanUnitLabel = (v) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, "").trim().replace(/\s+/g, " ").slice(0, 20);
 router.use(requireAuth);
 
 const SALE_PAYMENT_MODES = ["Cash", "Card", "UPI", "Other", "Credit"];
@@ -284,7 +289,7 @@ router.post(
             name: product.name,
             hsnCode: product.hsnCode || "",
             unitType: item.unitType,
-            unitLabel: item.unitType === "pack" ? product.packUnit : product.looseUnitName,
+            unitLabel: cleanUnitLabel(item.unitLabel) || (item.unitType === "pack" ? product.packUnit : product.looseUnitName),
             qty,
             rate,
             gstPercent: product.gstPercent,
@@ -449,7 +454,8 @@ router.put(
           name: product.name,
           hsnCode: product.hsnCode || "",
           unitType: item.unitType,
-          unitLabel: item.unitType === "pack" ? product.packUnit : product.looseUnitName,
+          // A unit typed on the bill (Kg, Litres, ...) is kept when the bill is corrected.
+          unitLabel: cleanUnitLabel(item.unitLabel) || original?.unitLabel || (item.unitType === "pack" ? product.packUnit : product.looseUnitName),
           qty,
           rate,
           gstPercent,
