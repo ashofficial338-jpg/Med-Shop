@@ -34,6 +34,7 @@ import reportsRoutes from "./routes/reports.js";
 import publicRoutes from "./routes/public.js";
 import invoiceArchiveRoutes from "./routes/invoiceArchive.js";
 import importsRoutes from "./routes/imports.js";
+import stockEntriesRoutes from "./routes/stockEntries.js";
 import maintenanceRoutes from "./routes/maintenance.js";
 import { announceChanges, eventsRoute } from "./utils/liveEvents.js";
 
@@ -87,6 +88,7 @@ app.use("/api/racks", racksRoutes);
 app.use("/api/vendors", vendorsRoutes);
 app.use("/api/purchases", purchasesRoutes);
 app.use("/api/stock-ledger", stockLedgerRoutes);
+app.use("/api/stock-entries", stockEntriesRoutes);
 app.use("/api/purchase-orders", purchaseOrdersRoutes);
 app.use("/api/purchase-returns", purchaseReturnsRoutes);
 app.use("/api/customers", customersRoutes);

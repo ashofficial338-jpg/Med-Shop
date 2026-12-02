@@ -13,6 +13,8 @@ import Product from "../models/Product.js";
 import Purchase from "../models/Purchase.js";
 import Sale from "../models/Sale.js";
 import StockAudit from "../models/StockAudit.js";
+import StockEntry from "../models/StockEntry.js";
+import StockImport from "../models/StockImport.js";
 import StockLedger from "../models/StockLedger.js";
 import SupplierPayment from "../models/SupplierPayment.js";
 import Vendor from "../models/Vendor.js";
@@ -40,6 +42,8 @@ export const TRANSACTIONS = {
   dayBookAdjustments: { model: DayBookAdjustment, label: "Day Book corrections" },
   stockLedger: { model: StockLedger, label: "Stock movement history" },
   stockAudits: { model: StockAudit, label: "Stock audits" },
+  stockEntries: { model: StockEntry, label: "Stock entries (manual and Excel)" },
+  stockImports: { model: StockImport, label: "Stock Entry Excel uploads" },
   purchaseOrders: { model: PurchaseOrder, label: "Purchase orders" },
   purchaseReturns: { model: PurchaseReturn, label: "Purchase returns" },
   cancelledPurchases: { model: CancelledPurchase, label: "Cancelled purchase invoices" },
@@ -50,7 +54,7 @@ const MASTERS = { batches: Batch, products: Product, customers: Customer, vendor
 
 // Numbers that can restart at 1. Product codes and Invoice Saver file numbers
 // go on counting, so a code or a saved file name is never used twice.
-export const RESTARTING_COUNTERS = ["billNo", "purchaseNo", "directPurchaseNo", "customerPaymentNo", "supplierPaymentNo", "purchaseOrderNo", "purchaseInvoiceNo", "purchaseReturnNo"];
+export const RESTARTING_COUNTERS = ["billNo", "purchaseNo", "directPurchaseNo", "customerPaymentNo", "supplierPaymentNo", "purchaseOrderNo", "purchaseInvoiceNo", "purchaseReturnNo", "stockEntryNo", "stockImportNo"];
 
 const everything = () => [...Object.entries(TRANSACTIONS).map(([k, t]) => [k, t.model]), ...Object.entries(MASTERS)];
 

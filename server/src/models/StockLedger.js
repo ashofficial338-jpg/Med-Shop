@@ -14,7 +14,7 @@ const stockLedgerSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ["purchase", "sale", "manual-add", "manual-reduce", "void-reversal", "stock-clearance", "rack-transfer", "stock-audit", "sale-edit", "purchase-edit", "extra-stock", "purchase-return", "purchase-return-cancel"],
+      enum: ["purchase", "sale", "manual-add", "manual-reduce", "void-reversal", "stock-clearance", "rack-transfer", "stock-audit", "sale-edit", "purchase-edit", "extra-stock", "stock-entry", "purchase-return", "purchase-return-cancel"],
       required: true,
     },
     qtyChange: {

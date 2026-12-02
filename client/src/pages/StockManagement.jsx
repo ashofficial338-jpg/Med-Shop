@@ -6,18 +6,20 @@ import Layout from "../components/Layout";
 import AdjustStockModal from "../components/AdjustStockModal";
 import ExtraStockModal from "../components/ExtraStockModal";
 import { ExtraStockTab, InwardReportTab } from "../components/stock/StockInTabs";
+import StockEntryTab from "../components/stock/StockEntryTab";
 import ReportDownloadButtons from "../components/ReportDownloadButtons";
 import { listStockLedger, getExpiryTracker, markStockClearance, exportStockLedger, exportExpiryTracker } from "../api/stock";
 import { getStockReport, exportStockReport, listCategories } from "../api/products";
 import { compactParams } from "../utils/query";
 
-const TABS = ["Stock Ledger", "Extra Stock", "Stock In Report", "Expiry Tracker", "Stock Report"];
-// ?tab=ledger|extra|inward|expiry|report lets dashboard links open the right tab.
-const TAB_SLUGS = { ledger: "Stock Ledger", extra: "Extra Stock", inward: "Stock In Report", expiry: "Expiry Tracker", report: "Stock Report" };
+const TABS = ["Stock Ledger", "Stock Entry", "Extra Stock", "Stock In Report", "Expiry Tracker", "Stock Report"];
+// ?tab=ledger|entry|extra|inward|expiry|report lets dashboard links open the right tab.
+const TAB_SLUGS = { ledger: "Stock Ledger", entry: "Stock Entry", extra: "Extra Stock", inward: "Stock In Report", expiry: "Expiry Tracker", report: "Stock Report" };
 const LEDGER_TYPES = [
   ["purchase", "Purchase"],
   ["sale", "Sale"],
   ["extra-stock", "Extra stock addition"],
+  ["stock-entry", "Stock entry"],
   ["manual-add", "Manual add"],
   ["manual-reduce", "Manual reduce"],
   ["void-reversal", "Void reversal"],
@@ -234,6 +236,8 @@ export default function StockManagement() {
           </div>
         </div>
       )}
+
+      {tab === "Stock Entry" && <StockEntryTab />}
 
       {tab === "Extra Stock" && <ExtraStockTab params={Object.fromEntries(searchParams)} setParam={setParam} />}
 

@@ -118,7 +118,9 @@ export function pickOption(v, allowed) {
 // Streams an .xlsx template: an empty data sheet (bold headers, notes,
 // dropdowns), a filled Example sheet - so samples are never uploaded by
 // mistake - and an Instructions sheet.
-export async function streamTemplate(res, filename, { sheetName, columns, samples, instructions }) {
+// `extraSheets` ([{ name, columns, rows }]) go between Example and
+// Instructions, e.g. a reference list of existing products.
+export async function streamTemplate(res, filename, { sheetName, columns, samples, instructions, extraSheets = [] }) {
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet(sheetName, { views: [{ state: "frozen", ySplit: 1 }] });
   ws.columns = columns.map((c) => ({ header: c.header, key: c.key, width: c.width || 16 }));
@@ -152,6 +154,13 @@ export async function streamTemplate(res, filename, { sheetName, columns, sample
   example.columns = columns.map((c) => ({ header: c.header, key: c.key, width: c.width || 16 }));
   example.getRow(1).font = { bold: true };
   for (const s of samples) example.addRow(s);
+
+  for (const extra of extraSheets) {
+    const ws2 = wb.addWorksheet(extra.name, { views: [{ state: "frozen", ySplit: 1 }] });
+    ws2.columns = extra.columns.map((c) => ({ header: c.header, key: c.key, width: c.width || 16 }));
+    ws2.getRow(1).font = { bold: true };
+    for (const r of extra.rows) ws2.addRow(r);
+  }
 
   const help = wb.addWorksheet("Instructions");
   help.getColumn(1).width = 110;

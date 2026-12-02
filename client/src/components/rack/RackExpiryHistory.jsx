@@ -65,6 +65,7 @@ const TYPE_LABEL = {
   purchase: "Purchase in",
   sale: "Sold",
   "extra-stock": "Extra stock added",
+  "stock-entry": "Stock entry",
   "manual-add": "Manual add",
   "manual-reduce": "Manual reduce",
   "void-reversal": "Void – returned",
