@@ -35,6 +35,7 @@ const ADMIN_NAV = [
       { to: "/customers", label: "Customers", icon: "users" },
       { to: "/vendors", label: "Vendors", icon: "building" },
       { to: "/expenses", label: "Expenses", icon: "wallet" },
+      { to: "/opening-closing", label: "Opening & Closing", icon: "book" },
       { to: "/day-book", label: "Day Book", icon: "book" },
     ],
   },

@@ -38,6 +38,7 @@ import stockEntriesRoutes from "./routes/stockEntries.js";
 import shopProfileRoutes from "./routes/shopProfile.js";
 import { loadShopProfile } from "./utils/shopProfile.js";
 import maintenanceRoutes from "./routes/maintenance.js";
+import headBalancesRoutes from "./routes/headBalances.js";
 import { announceChanges, eventsRoute } from "./utils/liveEvents.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -104,6 +105,7 @@ app.use("/api/public", publicRoutes);
 app.use("/api/invoice-archive", invoiceArchiveRoutes);
 app.use("/api/imports", importsRoutes);
 app.use("/api/maintenance", maintenanceRoutes);
+app.use("/api/head-balances", headBalancesRoutes);
 
 // In a single combined deploy this same process also serves the built React
 // app, under the same origin as the API, so no CORS setup or separate

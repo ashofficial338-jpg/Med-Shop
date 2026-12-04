@@ -31,6 +31,7 @@ const TOPICS = {
   vendors: ["vendors", "products", "purchases", "daybook"],
   expenses: ["expenses", "daybook"],
   "day-book": ["daybook"],
+  "head-balances": ["head-balances"],
   users: ["users"],
 };
 
