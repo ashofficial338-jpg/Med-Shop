@@ -33,7 +33,6 @@ const pageImports = {
   VendorLedger: () => import("./pages/VendorLedger"),
   VendorAnalysis: () => import("./pages/VendorAnalysis"),
   Expenses: () => import("./pages/Expenses"),
-  OpeningClosingEntries: () => import("./pages/OpeningClosingEntries"),
   DayBook: () => import("./pages/DayBook"),
   StockManagement: () => import("./pages/StockManagement"),
   RackCenter: () => import("./pages/RackCenter"),
@@ -66,7 +65,6 @@ const CustomerLedger = lazy(pageImports.CustomerLedger);
 const VendorLedger = lazy(pageImports.VendorLedger);
 const VendorAnalysis = lazy(pageImports.VendorAnalysis);
 const Expenses = lazy(pageImports.Expenses);
-const OpeningClosingEntries = lazy(pageImports.OpeningClosingEntries);
 const DayBook = lazy(pageImports.DayBook);
 const StockManagement = lazy(pageImports.StockManagement);
 const RackCenter = lazy(pageImports.RackCenter);
@@ -338,14 +336,6 @@ export default function App() {
             element={
               <ProtectedRoute roles={["admin"]}>
                 <Expenses />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/opening-closing"
-            element={
-              <ProtectedRoute roles={["admin"]}>
-                <OpeningClosingEntries />
               </ProtectedRoute>
             }
           />
